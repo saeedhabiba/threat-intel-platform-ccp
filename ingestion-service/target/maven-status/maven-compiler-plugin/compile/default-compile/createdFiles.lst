@@ -1,0 +1,7 @@
+com\threatintel\ingestion\config\AppConfig.class
+com\threatintel\ingestion\service\ThreatIntelService.class
+com\threatintel\ingestion\model\ThreatData.class
+com\threatintel\ingestion\service\IngestionOrchestrator.class
+com\threatintel\ingestion\IngestionServiceApplication.class
+com\threatintel\ingestion\controller\IngestionController.class
+com\threatintel\ingestion\model\ThreatData$ThreatDataBuilder.class

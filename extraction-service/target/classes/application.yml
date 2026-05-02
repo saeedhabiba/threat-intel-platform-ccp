@@ -1,0 +1,13 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: extraction-service
+
+threat-intel:
+  kafka-producer-url: http://localhost:8083
+
+logging:
+  level:
+    com.threatintel: DEBUG

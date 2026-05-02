@@ -1,0 +1,6 @@
+com\threatintel\processing\service\IOCConsumerService.class
+com\threatintel\processing\model\IOCMessage$IOCType.class
+com\threatintel\processing\model\IOCMessage.class
+com\threatintel\processing\model\IOCMessage$IOCMessageBuilder.class
+com\threatintel\processing\config\KafkaConsumerConfig.class
+com\threatintel\processing\ProcessingServiceApplication.class

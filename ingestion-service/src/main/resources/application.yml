@@ -1,0 +1,30 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: ingestion-service
+
+# External API Configuration
+threat-intel:
+  abuseipdb:
+    url: https://api.abuseipdb.com/api/v2/blacklist
+    api-key: ${ABUSEIPDB_API_KEY:MOCK_KEY}
+    limit: 50
+  alienvault:
+    url: https://otx.alienvault.com/api/v1/pulses/subscribed
+    api-key: ${ALIENVAULT_API_KEY:MOCK_KEY}
+  # Downstream service
+  extraction-service-url: http://localhost:8082
+
+# Use mock APIs if real keys not available
+use-mock-api: true
+
+# Retry configuration
+retry:
+  max-attempts: 3
+  delay-ms: 2000
+
+logging:
+  level:
+    com.threatintel: DEBUG

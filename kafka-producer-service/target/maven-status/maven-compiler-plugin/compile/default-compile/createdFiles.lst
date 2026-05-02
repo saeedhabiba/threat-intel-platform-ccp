@@ -1,0 +1,8 @@
+com\threatintel\producer\controller\ProducerController.class
+com\threatintel\producer\model\IOCMessage$IOCMessageBuilder.class
+com\threatintel\producer\config\KafkaConfig.class
+com\threatintel\producer\model\IOCMessage$IOCType.class
+com\threatintel\producer\config\AppConfig.class
+com\threatintel\producer\service\IOCProducerService.class
+com\threatintel\producer\KafkaProducerServiceApplication.class
+com\threatintel\producer\model\IOCMessage.class

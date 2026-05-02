@@ -1,0 +1,9 @@
+com\threatintel\extraction\AppConfig.class
+com\threatintel\extraction\model\IOC.class
+com\threatintel\extraction\ExtractionServiceApplication.class
+com\threatintel\extraction\controller\ExtractionController$ThreatDataRequest.class
+com\threatintel\extraction\model\IOC$IOCType.class
+com\threatintel\extraction\controller\ExtractionController.class
+com\threatintel\extraction\model\IOC$IOCBuilder.class
+com\threatintel\extraction\service\ExtractionService$1.class
+com\threatintel\extraction\service\ExtractionService.class

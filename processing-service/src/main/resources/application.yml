@@ -1,0 +1,32 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: processing-service
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: processing-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.use.type.headers: false
+        spring.json.value.default.type: com.threatintel.processing.model.IOCMessage
+      enable-auto-commit: false   # Manual commit for reliability
+    listener:
+      ack-mode: manual_immediate
+
+kafka:
+  topics:
+    ioc-raw: ioc-raw
+
+threat-intel:
+  ranking-service-url: http://localhost:8085
+
+logging:
+  level:
+    com.threatintel: DEBUG
+    org.springframework.kafka: INFO

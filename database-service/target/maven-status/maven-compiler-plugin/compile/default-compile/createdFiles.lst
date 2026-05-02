@@ -1,0 +1,10 @@
+com\threatintel\database\service\IOCService.class
+com\threatintel\database\controller\IOCController$RankedIOCRequest.class
+com\threatintel\database\model\IOCEntity.class
+com\threatintel\database\repository\IOCRepository.class
+com\threatintel\database\DatabaseServiceApplication.class
+com\threatintel\database\model\IOCEntity$IOCEntityBuilder.class
+com\threatintel\database\config\JacksonConfig.class
+com\threatintel\database\controller\IOCController.class
+com\threatintel\database\model\IOCEntity$Severity.class
+com\threatintel\database\model\IOCEntity$IOCType.class

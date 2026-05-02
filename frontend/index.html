@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThreatIntel Platform — IOC Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────── -->
+<header class="header">
+    <div class="header-inner">
+        <div class="logo">
+            <span class="logo-icon">⬡</span>
+            <span class="logo-text">ThreatIntel<span class="logo-accent">Platform</span></span>
+        </div>
+        <nav class="nav">
+            <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+            <button class="nav-btn" data-view="iocs">IOC List</button>
+            <button class="nav-btn" data-view="analytics">Analytics</button>
+        </nav>
+        <div class="header-actions">
+            <span class="status-dot" id="apiStatus" title="API Connection"></span>
+            <button class="btn-ingest" id="triggerIngest">▶ Run Ingestion</button>
+        </div>
+    </div>
+</header>
+
+<!-- ── Main ───────────────────────────────────────────── -->
+<main class="main">
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ── Dashboard View ─────────────────────────────── -->
+    <section class="view active" id="view-dashboard">
+        <div class="section-header">
+            <h1>Threat Intelligence Dashboard</h1>
+            <span class="last-updated" id="lastUpdated">—</span>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total IOCs</div>
+                <div class="stat-value" id="stat-total">—</div>
+                <div class="stat-sub">All indicators</div>
+            </div>
+            <div class="stat-card critical">
+                <div class="stat-label">Critical</div>
+                <div class="stat-value" id="stat-critical">—</div>
+                <div class="stat-sub">Score ≥ 76</div>
+            </div>
+            <div class="stat-card high">
+                <div class="stat-label">High Risk</div>
+                <div class="stat-value" id="stat-high">—</div>
+                <div class="stat-sub">Score 51–75</div>
+            </div>
+            <div class="stat-card medium">
+                <div class="stat-label">Medium</div>
+                <div class="stat-value" id="stat-medium">—</div>
+                <div class="stat-sub">Score 26–50</div>
+            </div>
+            <div class="stat-card low">
+                <div class="stat-label">Low</div>
+                <div class="stat-value" id="stat-low">—</div>
+                <div class="stat-sub">Score 0–25</div>
+            </div>
+            <div class="stat-card avg">
+                <div class="stat-label">Avg Score</div>
+                <div class="stat-value" id="stat-avg">—</div>
+                <div class="stat-sub">Out of 100</div>
+            </div>
+        </div>
+
+        <!-- Source Split -->
+        <div class="source-row">
+            <div class="source-card">
+                <div class="source-badge abuseipdb">AbuseIPDB</div>
+                <div class="source-count" id="stat-abuseipdb">—</div>
+                <div class="source-bar-wrap">
+                    <div class="source-bar" id="bar-abuseipdb"></div>
+                </div>
+            </div>
+            <div class="source-card">
+                <div class="source-badge alienvault">AlienVault</div>
+                <div class="source-count" id="stat-alienvault">—</div>
+                <div class="source-bar-wrap">
+                    <div class="source-bar" id="bar-alienvault"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent IOCs -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2>Recent IOCs</h2>
+                <button class="btn-refresh" onclick="loadRecentIOCs()">↻ Refresh</button>
+            </div>
+            <div class="table-wrap">
+                <table class="ioc-table">
+                    <thead>
+                        <tr>
+                            <th>Indicator</th>
+                            <th>Type</th>
+                            <th>Source</th>
+                            <th>Score</th>
+                            <th>Severity</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentIOCsBody">
+                        <tr><td colspan="6" class="loading-cell">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── IOC List View ───────────────────────────────── -->
+    <section class="view" id="view-iocs">
+        <div class="section-header">
+            <h1>IOC Explorer</h1>
+        </div>
+
+        <!-- Search + Filter -->
+        <div class="filter-bar">
+            <div class="search-wrap">
+                <span class="search-icon">⌕</span>
+                <input type="text" id="searchInput" placeholder="Search IP or domain..." class="search-input">
+            </div>
+            <div class="filter-chips">
+                <button class="chip active" data-filter="ALL">All</button>
+                <button class="chip" data-filter="CRITICAL">Critical</button>
+                <button class="chip" data-filter="HIGH">High</button>
+                <button class="chip" data-filter="MEDIUM">Medium</button>
+                <button class="chip" data-filter="LOW">Low</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <span id="iocCount">— results</span>
+                <button class="btn-refresh" onclick="loadAllIOCs()">↻ Refresh</button>
+            </div>
+            <div class="table-wrap">
+                <table class="ioc-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Indicator</th>
+                            <th>Type</th>
+                            <th>Source</th>
+                            <th>Score</th>
+                            <th>Severity</th>
+                            <th>Description</th>
+                            <th>Detected</th>
+                        </tr>
+                    </thead>
+                    <tbody id="iocListBody">
+                        <tr><td colspan="8" class="loading-cell">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Analytics View ─────────────────────────────── -->
+    <section class="view" id="view-analytics">
+        <div class="section-header">
+            <h1>Analytics</h1>
+        </div>
+
+        <div class="analytics-grid">
+            <!-- Severity Distribution -->
+            <div class="panel analytics-panel">
+                <h2>Severity Distribution</h2>
+                <div class="bar-chart" id="severityChart">
+                    <div class="loading-cell">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Source Distribution -->
+            <div class="panel analytics-panel">
+                <h2>Source Distribution</h2>
+                <div class="pie-wrap" id="sourceChart">
+                    <div class="loading-cell">Loading...</div>
+                </div>
+            </div>
+
+            <!-- High Risk IOCs -->
+            <div class="panel wide-panel">
+                <div class="panel-header">
+                    <h2>High Risk IOCs</h2>
+                    <span class="badge-critical" id="highRiskCount">—</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="ioc-table">
+                        <thead>
+                            <tr>
+                                <th>Indicator</th>
+                                <th>Type</th>
+                                <th>Source</th>
+                                <th>Score</th>
+                                <th>Severity</th>
+                                <th>Ranking Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody id="highRiskBody">
+                            <tr><td colspan="6" class="loading-cell">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ── Ingestion Modal ─────────────────────────────────── -->
+<div class="modal-overlay" id="ingestModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Ingestion Pipeline</h3>
+            <button class="modal-close" id="closeModal">✕</button>
+        </div>
+        <div class="modal-body" id="ingestResult">
+            <div class="spinner"></div>
+            <p>Running ingestion pipeline...</p>
+        </div>
+    </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

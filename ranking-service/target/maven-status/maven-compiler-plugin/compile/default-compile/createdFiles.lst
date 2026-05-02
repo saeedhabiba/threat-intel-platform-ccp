@@ -1,0 +1,9 @@
+com\threatintel\ranking\service\RankingService$IOCInput.class
+com\threatintel\ranking\RankingServiceApplication.class
+com\threatintel\ranking\controller\RankingController$RankingConfig.class
+com\threatintel\ranking\controller\RankingController.class
+com\threatintel\ranking\model\RankedIOC.class
+com\threatintel\ranking\model\RankedIOC$RankedIOCBuilder.class
+com\threatintel\ranking\model\RankedIOC$Severity.class
+com\threatintel\ranking\model\RankedIOC$IOCType.class
+com\threatintel\ranking\service\RankingService.class

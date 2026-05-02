@@ -1,0 +1,13 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: ranking-service
+
+threat-intel:
+  database-service-url: http://localhost:8086
+
+logging:
+  level:
+    com.threatintel: DEBUG

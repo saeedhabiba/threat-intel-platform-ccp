@@ -1,0 +1,206 @@
+{
+  "info": {
+    "name": "Threat Intelligence Platform",
+    "description": "COMP-370 CCP - Complete API test collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "ingestion_url",   "value": "http://localhost:8081" },
+    { "key": "extraction_url",  "value": "http://localhost:8082" },
+    { "key": "producer_url",    "value": "http://localhost:8083" },
+    { "key": "processing_url",  "value": "http://localhost:8084" },
+    { "key": "ranking_url",     "value": "http://localhost:8085" },
+    { "key": "database_url",    "value": "http://localhost:8086" }
+  ],
+  "item": [
+    {
+      "name": "1. Ingestion Service",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{ingestion_url}}/api/ingest/health"
+          }
+        },
+        {
+          "name": "Trigger Full Ingestion Pipeline",
+          "request": {
+            "method": "POST",
+            "url": "{{ingestion_url}}/api/ingest/start",
+            "header": [{"key": "Content-Type", "value": "application/json"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Extraction Service",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{extraction_url}}/api/extract/health"
+          }
+        },
+        {
+          "name": "Extract IOCs (AbuseIPDB format)",
+          "request": {
+            "method": "POST",
+            "url": "{{extraction_url}}/api/extract",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source\": \"ABUSEIPDB\",\n  \"rawEntries\": [\n    {\"ipAddress\": \"185.220.101.3\", \"abuseConfidenceScore\": 93, \"countryCode\": \"NL\"},\n    {\"ipAddress\": \"45.33.32.156\", \"abuseConfidenceScore\": 88, \"countryCode\": \"DE\"},\n    {\"ipAddress\": \"192.168.1.1\", \"abuseConfidenceScore\": 50, \"countryCode\": \"US\"}\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Extract IOCs (AlienVault format)",
+          "request": {
+            "method": "POST",
+            "url": "{{extraction_url}}/api/extract",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source\": \"ALIENVAULT\",\n  \"rawEntries\": [\n    {\"indicator\": \"malware.example.com\", \"type\": \"domain\", \"description\": \"Malware C2\"},\n    {\"indicator\": \"185.220.101.5\", \"type\": \"IPv4\", \"description\": \"Botnet node\"}\n  ]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Kafka Producer Service",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{producer_url}}/api/produce/health"
+          }
+        },
+        {
+          "name": "Publish IOCs to Kafka",
+          "request": {
+            "method": "POST",
+            "url": "{{producer_url}}/api/produce",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"value\": \"185.220.101.3\",\n    \"type\": \"IP_ADDRESS\",\n    \"source\": \"ABUSEIPDB\",\n    \"description\": \"Test IOC\",\n    \"valid\": true\n  }\n]"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Ranking Service",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{ranking_url}}/api/rank/health"
+          }
+        },
+        {
+          "name": "Rank an IOC (IP)",
+          "request": {
+            "method": "POST",
+            "url": "{{ranking_url}}/api/rank",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"185.220.101.3\",\n  \"type\": \"IP_ADDRESS\",\n  \"source\": \"ABUSEIPDB\",\n  \"description\": \"TOR exit node\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Rank an IOC (Domain)",
+          "request": {
+            "method": "POST",
+            "url": "{{ranking_url}}/api/rank",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"malware.example.com\",\n  \"type\": \"DOMAIN\",\n  \"source\": \"ALIENVAULT\",\n  \"description\": \"Malware C2 domain\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Database Service (Used by Frontend)",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{database_url}}/api/iocs/health"
+          }
+        },
+        {
+          "name": "GET All IOCs",
+          "request": {
+            "method": "GET",
+            "url": "{{database_url}}/api/iocs"
+          }
+        },
+        {
+          "name": "GET IOCs - Filter by Severity (HIGH)",
+          "request": {
+            "method": "GET",
+            "url": "{{database_url}}/api/iocs?severity=HIGH"
+          }
+        },
+        {
+          "name": "GET IOCs - Filter by Severity (CRITICAL)",
+          "request": {
+            "method": "GET",
+            "url": "{{database_url}}/api/iocs?severity=CRITICAL"
+          }
+        },
+        {
+          "name": "GET IOCs - Search by Value",
+          "request": {
+            "method": "GET",
+            "url": "{{database_url}}/api/iocs?search=185.220"
+          }
+        },
+        {
+          "name": "GET High-Risk IOCs",
+          "request": {
+            "method": "GET",
+            "url": "{{database_url}}/api/iocs/high-risk"
+          }
+        },
+        {
+          "name": "GET Recent IOCs",
+          "request": {
+            "method": "GET",
+            "url": "{{database_url}}/api/iocs/recent?limit=5"
+          }
+        },
+        {
+          "name": "GET Analytics",
+          "request": {
+            "method": "GET",
+            "url": "{{database_url}}/api/iocs/analytics"
+          }
+        },
+        {
+          "name": "POST Store Ranked IOC",
+          "request": {
+            "method": "POST",
+            "url": "{{database_url}}/api/iocs/store",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"test.malware.xyz\",\n  \"type\": \"DOMAIN\",\n  \"source\": \"ALIENVAULT\",\n  \"description\": \"Test malware domain\",\n  \"severityScore\": 82,\n  \"severity\": \"CRITICAL\",\n  \"rankingReason\": \"Malicious keyword + .xyz TLD\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: kafka-producer-service
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all               # Wait for all replicas to acknowledge
+      retries: 3
+      properties:
+        retry.backoff.ms: 1000
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 1
+
+# Kafka Topic Names
+kafka:
+  topics:
+    ioc-raw: ioc-raw
+    ioc-processed: ioc-processed
+    ioc-ranked: ioc-ranked
+
+logging:
+  level:
+    com.threatintel: DEBUG
+    org.springframework.kafka: INFO
